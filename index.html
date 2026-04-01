@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scott's Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --text: #2C2C2C;
+    --text-light: #6B6B6B;
+    --text-faint: #A0A0A0;
+    --border: #E0DCD6;
+    --border-light: #EDE9E3;
+    --accent: #7A8B6E;
+    --accent-light: #E8EDE4;
+    --card-bg: #FFFFFF;
+    --check-done: #B0B0B0;
+    --danger: #C07060;
+    --font: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem 1rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .col-left, .col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .full-width {
+    margin-top: 0.5rem;
+  }
+
+  /* --- Header --- */
+  .header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header .greeting {
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--text-light);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.25rem;
+  }
+
+  .header .prompt {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .header .date {
+    font-size: 0.75rem;
+    font-weight: 300;
+    color: var(--text-faint);
+    margin-top: 0.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* --- Sections --- */
+  .section {
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border-light);
+    background: var(--card-bg);
+    border-radius: 4px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s;
+  }
+
+  .section.open .section-header {
+    border-bottom-color: var(--border-light);
+  }
+
+  .section-header h2 {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  .section-header .toggle {
+    font-size: 0.7rem;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+  }
+
+  .section.open .section-header .toggle {
+    transform: rotate(90deg);
+  }
+
+  .section-body {
+    display: none;
+    padding: 1rem;
+  }
+
+  .section.open .section-body {
+    display: block;
+  }
+
+  /* --- Editable text areas --- */
+  .editable-area {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid var(--border-light);
+    border-radius: 3px;
+    padding: 0.75rem;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .editable-area:focus {
+    border-color: var(--accent);
+  }
+
+  .editable-area::placeholder {
+    color: var(--text-faint);
+  }
+
+  /* --- Checklist items --- */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .checklist-item:last-child {
+    border-bottom: none;
+  }
+
+  .checklist-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    margin-top: 3px;
+    position: relative;
+    background: var(--bg);
+    transition: all 0.15s;
+  }
+
+  .checklist-item input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checklist-item input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .checklist-item .item-text {
+    flex: 1;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    color: var(--text);
+    outline: none;
+    padding: 0;
+    transition: color 0.15s;
+  }
+
+  .checklist-item.checked .item-text {
+    color: var(--check-done);
+    text-decoration: line-through;
+  }
+
+  .checklist-item .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-family: var(--font);
+    padding: 0 0.25rem;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+
+  .checklist-item:hover .delete-btn {
+    opacity: 1;
+  }
+
+  .checklist-item .delete-btn:hover {
+    color: var(--danger);
+  }
+
+  /* --- Add item row --- */
+  .add-item-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .add-item-input {
+    flex: 1;
+    border: none;
+    border-bottom: 1px solid var(--border-light);
+    background: transparent;
+    font-family: var(--font);
+    font-size: 0.8rem;
+    color: var(--text);
+    padding: 0.3rem 0;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .add-item-input:focus {
+    border-bottom-color: var(--accent);
+  }
+
+  .add-item-input::placeholder {
+    color: var(--text-faint);
+  }
+
+  /* --- Small buttons --- */
+  .btn-small {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--font);
+    font-size: 0.65rem;
+    color: var(--text-light);
+    padding: 0.25rem 0.6rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .btn-small:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-small.danger:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .section-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    justify-content: flex-end;
+  }
+
+  /* --- Journal entries --- */
+  .journal-entry {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--bg);
+    border-radius: 3px;
+    border: 1px solid var(--border-light);
+  }
+
+  .journal-entry-date {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .journal-entry-body {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .journal-history {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .journal-history-title {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .journal-entry.collapsed .journal-entry-body {
+    display: none;
+  }
+
+  .journal-delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    font-size: 0.65rem;
+    font-family: var(--font);
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+
+  .journal-entry:hover .journal-delete-btn {
+    opacity: 1;
+  }
+
+  .journal-delete-btn:hover {
+    color: var(--danger);
+  }
+
+  /* --- Print --- */
+  @media print {
+    body {
+      padding: 0;
+      max-width: 100%;
+      font-size: 12px;
+    }
+
+    .section {
+      break-inside: avoid;
+      border: 1px solid #ccc;
+    }
+
+    .section.open .section-body {
+      display: block !important;
+    }
+
+    .delete-btn, .add-item-row, .btn-small, .section-actions {
+      display: none !important;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+
+  /* --- Mobile --- */
+  @media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+    html { font-size: 14px; }
+    body { padding: 1.25rem 0.75rem 3rem; }
+    .checklist-item .delete-btn { opacity: 0.5; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="greeting" id="greeting"></div>
+  <div class="prompt">What matters most today?</div>
+  <div class="date" id="current-date"></div>
+</div>
+
+<div class="two-col">
+
+<!-- LEFT COLUMN -->
+<div class="col-left">
+
+<!-- Previous Day Recap -->
+<div class="section open" id="section-recap">
+  <div class="section-header" onclick="toggleSection('section-recap')">
+    <h2>Yesterday's Recap</h2>
+    <span class="toggle">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <textarea class="editable-area" id="recap-text" placeholder="What was accomplished yesterday..." rows="5"></textarea>
+    <div class="section-actions">
+      <button class="btn-small" onclick="saveRecap()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Weekly Priorities -->
+<div class="section open" id="section-weekly">
+  <div class="section-header" onclick="toggleSection('section-weekly')">
+    <h2>Weekly Priorities</h2>
+    <span class="toggle">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <div id="weekly-list"></div>
+    <div class="add-item-row">
+      <input type="text" class="add-item-input" id="weekly-input" placeholder="Add a weekly priority..." maxlength="200">
+    </div>
+    <div class="section-actions">
+      <button class="btn-small danger" onclick="resetWeekly()">Reset Week</button>
+    </div>
+  </div>
+</div>
+
+<!-- Today's Priorities -->
+<div class="section open" id="section-today">
+  <div class="section-header" onclick="toggleSection('section-today')">
+    <h2>Today's Priorities</h2>
+    <span class="toggle">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <div id="today-list"></div>
+    <div class="add-item-row">
+      <input type="text" class="add-item-input" id="today-input" placeholder="Add a priority for today..." maxlength="200">
+    </div>
+  </div>
+</div>
+
+<!-- Tasks -->
+<div class="section open" id="section-tasks">
+  <div class="section-header" onclick="toggleSection('section-tasks')">
+    <h2>Tasks</h2>
+    <span class="toggle">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <div id="tasks-list"></div>
+    <div class="add-item-row">
+      <input type="text" class="add-item-input" id="tasks-input" placeholder="Add a task..." maxlength="200">
+    </div>
+  </div>
+</div>
+
+</div><!-- end col-left -->
+
+<!-- RIGHT COLUMN -->
+<div class="col-right">
+
+<!-- Notes / Journal -->
+<div class="section open" id="section-journal">
+  <div class="section-header" onclick="toggleSection('section-journal')">
+    <h2>Notes / Journal</h2>
+    <span class="toggle">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <textarea class="editable-area" id="journal-text" placeholder="Write something..." rows="6"></textarea>
+    <div class="section-actions">
+      <button class="btn-small" onclick="saveJournalEntry()">Save Entry</button>
+    </div>
+    <div class="journal-history" id="journal-history"></div>
+  </div>
+</div>
+
+</div><!-- end col-right -->
+
+</div><!-- end two-col -->
+
+<!-- LOOSE THREADS — Full width, bottom -->
+<div class="full-width">
+<div class="section open" id="section-threads">
+  <div class="section-header" onclick="toggleSection('section-threads')">
+    <h2>Loose Threads / Open Items</h2>
+    <span class="toggle">&#9654;</span>
+  </div>
+  <div class="section-body">
+    <div id="threads-list"></div>
+    <div class="add-item-row">
+      <input type="text" class="add-item-input" id="threads-input" placeholder="Add an open item..." maxlength="200">
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+(function() {
+  // --- Utilities ---
+  const $ = id => document.getElementById(id);
+  const LS = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem('scott_dash_' + key); return v ? JSON.parse(v) : fallback; }
+      catch { return fallback; }
+    },
+    set(key, val) {
+      try { localStorage.setItem('scott_dash_' + key, JSON.stringify(val)); } catch {}
+    }
+  };
+
+  function formatDate(d) {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  // --- Header ---
+  const now = new Date();
+  const hour = now.getHours();
+  let greetWord = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  $('greeting').textContent = `${greetWord}, Scott.`;
+  $('current-date').textContent = formatDate(now);
+
+  // --- Section Toggle ---
+  window.toggleSection = function(id) {
+    const el = $(id);
+    el.classList.toggle('open');
+    saveSectionStates();
+  };
+
+  function saveSectionStates() {
+    const sections = document.querySelectorAll('.section');
+    const states = {};
+    sections.forEach(s => { states[s.id] = s.classList.contains('open'); });
+    LS.set('section_states', states);
+  }
+
+  function loadSectionStates() {
+    const states = LS.get('section_states', null);
+    if (!states) return;
+    Object.keys(states).forEach(id => {
+      const el = $(id);
+      if (el) { el.classList.toggle('open', states[id]); }
+    });
+  }
+
+  // --- Recap ---
+  const defaultRecap = `\u2022 Completed all 12 sessions of enneagram curriculum (36 deliverables)
+\u2022 Built and deployed curriculum viewer to GitHub Pages
+\u2022 Hired Linden (Design Engineer) and Calloway (Marketing Strategist)
+\u2022 Completed Calloway's first interview with Scott
+\u2022 Calloway produced strategic debrief and follow-up questions`;
+
+  $('recap-text').value = LS.get('recap', defaultRecap);
+
+  window.saveRecap = function() {
+    LS.set('recap', $('recap-text').value);
+  };
+
+  // --- Checklist Generic ---
+  function renderChecklist(listId, storageKey, inputId) {
+    const container = $(listId);
+    const items = LS.get(storageKey, []);
+    container.innerHTML = '';
+
+    items.forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'checklist-item' + (item.done ? ' checked' : '');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = item.done;
+      cb.addEventListener('change', () => {
+        items[i].done = cb.checked;
+        LS.set(storageKey, items);
+        renderChecklist(listId, storageKey, inputId);
+      });
+
+      const text = document.createElement('input');
+      text.type = 'text';
+      text.className = 'item-text';
+      text.value = item.text;
+      text.addEventListener('blur', () => {
+        items[i].text = text.value;
+        LS.set(storageKey, items);
+      });
+      text.addEventListener('keydown', e => {
+        if (e.key === 'Enter') text.blur();
+      });
+
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.textContent = '\u00d7';
+      del.addEventListener('click', () => {
+        items.splice(i, 1);
+        LS.set(storageKey, items);
+        renderChecklist(listId, storageKey, inputId);
+      });
+
+      row.appendChild(cb);
+      row.appendChild(text);
+      row.appendChild(del);
+      container.appendChild(row);
+    });
+
+    // Bind input
+    const input = $(inputId);
+    // Remove old listener by replacing node
+    const newInput = input.cloneNode(true);
+    input.parentNode.replaceChild(newInput, input);
+    newInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && newInput.value.trim()) {
+        items.push({ text: newInput.value.trim(), done: false });
+        LS.set(storageKey, items);
+        newInput.value = '';
+        renderChecklist(listId, storageKey, inputId);
+      }
+    });
+  }
+
+  // --- Weekly Priorities ---
+  const defaultWeekly = [
+    { text: 'Review 36 curriculum deliverables and provide feedback', done: false },
+    { text: 'Continue Calloway interview process (Session 2)', done: false },
+    { text: 'Finalize GitHub workflow (install gh CLI)', done: false }
+  ];
+  if (!LS.get('weekly', null)) LS.set('weekly', defaultWeekly);
+  renderChecklist('weekly-list', 'weekly', 'weekly-input');
+
+  window.resetWeekly = function() {
+    if (confirm('Clear all weekly priorities and start fresh?')) {
+      LS.set('weekly', []);
+      renderChecklist('weekly-list', 'weekly', 'weekly-input');
+    }
+  };
+
+  // --- Today's Priorities ---
+  if (!LS.get('today', null)) LS.set('today', []);
+  renderChecklist('today-list', 'today', 'today-input');
+
+  // --- Loose Threads ---
+  const defaultThreads = [
+    { text: 'Review 36 curriculum deliverables and provide feedback', done: false },
+    { text: "Review Calloway's follow-up questions and continue interview process", done: false },
+    { text: 'Change GitHub password (was exposed in conversation)', done: false },
+    { text: 'Check if Homebrew finished installing \u2192 install gh CLI', done: false },
+    { text: 'Phase 3: Sable designs participant handouts after content approval', done: false },
+    { text: 'Social media content creator hire (after marketing strategy finalized)', done: false }
+  ];
+  if (!LS.get('threads', null)) LS.set('threads', defaultThreads);
+  renderChecklist('threads-list', 'threads', 'threads-input');
+
+  // --- Tasks ---
+  if (!LS.get('tasks', null)) LS.set('tasks', []);
+  renderChecklist('tasks-list', 'tasks', 'tasks-input');
+
+  // --- Journal ---
+  function renderJournal() {
+    const history = $(('journal-history'));
+    const entries = LS.get('journal_entries', []);
+
+    if (entries.length === 0) {
+      history.innerHTML = '';
+      return;
+    }
+
+    let html = '<div class="journal-history-title">Past Entries</div>';
+    entries.forEach((entry, i) => {
+      html += `<div class="journal-entry collapsed" id="je-${i}">
+        <div class="journal-entry-date" onclick="toggleJournalEntry(${i})">
+          <span class="toggle" style="font-size:0.6rem">&#9654;</span>
+          ${entry.date}
+          <button class="journal-delete-btn" onclick="event.stopPropagation(); deleteJournalEntry(${i})">\u00d7</button>
+        </div>
+        <div class="journal-entry-body">${escapeHtml(entry.text)}</div>
+      </div>`;
+    });
+    history.innerHTML = html;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  window.saveJournalEntry = function() {
+    const text = $('journal-text').value.trim();
+    if (!text) return;
+
+    const entries = LS.get('journal_entries', []);
+    const d = new Date();
+    const dateStr = formatDate(d) + ' \u2014 ' +
+      d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+    entries.unshift({ date: dateStr, text: text, key: todayKey() + '_' + Date.now() });
+    LS.set('journal_entries', entries);
+    $('journal-text').value = '';
+    renderJournal();
+  };
+
+  window.toggleJournalEntry = function(i) {
+    const el = $('je-' + i);
+    if (el) el.classList.toggle('collapsed');
+  };
+
+  window.deleteJournalEntry = function(i) {
+    if (confirm('Delete this journal entry?')) {
+      const entries = LS.get('journal_entries', []);
+      entries.splice(i, 1);
+      LS.set('journal_entries', entries);
+      renderJournal();
+    }
+  };
+
+  renderJournal();
+
+  // --- Restore section states ---
+  loadSectionStates();
+
+})();
+</script>
+</body>
+</html>
