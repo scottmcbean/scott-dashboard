@@ -735,12 +735,24 @@
   };
 
   // --- Recap ---
-  const defaultRecap = `\u2022 Completed all 12 sessions of enneagram curriculum (36 deliverables)
-\u2022 Built and deployed curriculum viewer to GitHub Pages
-\u2022 Hired Linden (Design Engineer) and Calloway (Marketing Strategist)
-\u2022 Completed Calloway's first interview with Scott
-\u2022 Calloway produced strategic debrief and follow-up questions`;
+  // WIM_RECAP_VERSION: Change this number every time Wim updates the recap.
+  // If the version doesn't match what's in localStorage, the new recap overwrites the old one.
+  const RECAP_VERSION = 2;
+  const defaultRecap = `\u2022 Board presentation completed (6 slides) — submitted to Erik, approved
+\u2022 Calloway completed all 3 interview sessions — full strategic synthesis produced
+\u2022 Hollis hired (copywriter) — delivered homepage v1, in Scott's inbox for review
+\u2022 Sable delivered brand art v4 (12 original pieces) and logo assessment
+\u2022 Linden updated dashboard with export/import, deployed to GitHub Pages
+\u2022 Akira delivered 8 research briefs: market landscapes, font licensing, tech stack, Heptabase
+\u2022 Wim Inbox created in Airtable for mobile quick capture
+\u2022 GitHub backup repo set up and running
+\u2022 gh CLI permanently installed, PKA folder archived and organized`;
 
+  const storedVersion = LS.get('recap_version', 0);
+  if (storedVersion < RECAP_VERSION) {
+    LS.set('recap', defaultRecap);
+    LS.set('recap_version', RECAP_VERSION);
+  }
   $('recap-text').value = LS.get('recap', defaultRecap);
 
   window.saveRecap = function() {
@@ -829,15 +841,26 @@
   renderChecklist('today-list', 'today', 'today-input');
 
   // --- Loose Threads ---
+  const THREADS_VERSION = 2;
   const defaultThreads = [
+    { text: 'Review Hollis homepage v1 — full second pass, hero section needs work', done: false },
+    { text: 'Review Sable brand art v4 (12 pieces) — in Scott Inbox', done: false },
+    { text: 'Font licensing decision — Akira pricing research ready in Team Inbox', done: false },
+    { text: 'Logo typography refinement with Sable — after font decision', done: false },
+    { text: 'Review Akira market research briefs (4) — coaching, enneagram, skills training, MI', done: false },
+    { text: 'Review Akira tech stack audit and Heptabase guide', done: false },
+    { text: "Review Calloway's Session 2 debrief + addendum — foundation doc", done: false },
+    { text: "Review Sable's brand identity recommendations — font/palette/system decisions", done: false },
     { text: 'Review 36 curriculum deliverables and provide feedback', done: false },
-    { text: "Review Calloway's follow-up questions and continue interview process", done: false },
-    { text: 'Change GitHub password (was exposed in conversation)', done: false },
-    { text: 'Check if Homebrew finished installing \u2192 install gh CLI', done: false },
-    { text: 'Phase 3: Sable designs participant handouts after content approval', done: false },
-    { text: 'Social media content creator hire (after marketing strategy finalized)', done: false }
+    { text: 'Change GitHub password (exposed in conversation)', done: false },
+    { text: 'Drop additional web copy files into Marketing/Reference', done: false },
+    { text: 'Delete Wim Inbox table from Veris Coaching Operations base (moved to Wim base)', done: false }
   ];
-  if (!LS.get('threads', null)) LS.set('threads', defaultThreads);
+  const storedThreadsVersion = LS.get('threads_version', 0);
+  if (storedThreadsVersion < THREADS_VERSION) {
+    LS.set('threads', defaultThreads);
+    LS.set('threads_version', THREADS_VERSION);
+  }
   renderChecklist('threads-list', 'threads', 'threads-input');
 
   // --- Tasks ---
