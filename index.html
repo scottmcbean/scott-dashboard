@@ -737,16 +737,16 @@
   // --- Recap ---
   // WIM_RECAP_VERSION: Change this number every time Wim updates the recap.
   // If the version doesn't match what's in localStorage, the new recap overwrites the old one.
-  const RECAP_VERSION = 2;
-  const defaultRecap = `\u2022 Board presentation completed (6 slides) — submitted to Erik, approved
-\u2022 Calloway completed all 3 interview sessions — full strategic synthesis produced
-\u2022 Hollis hired (copywriter) — delivered homepage v1, in Scott's inbox for review
-\u2022 Sable delivered brand art v4 (12 original pieces) and logo assessment
-\u2022 Linden updated dashboard with export/import, deployed to GitHub Pages
-\u2022 Akira delivered 8 research briefs: market landscapes, font licensing, tech stack, Heptabase
-\u2022 Wim Inbox created in Airtable for mobile quick capture
-\u2022 GitHub backup repo set up and running
-\u2022 gh CLI permanently installed, PKA folder archived and organized`;
+  const RECAP_VERSION = 3;
+  const defaultRecap = `\u2022 Brand typography finalized: Freight Display Pro + S\u00f6hne + IBM Plex Mono. All licensed and ready.
+\u2022 Logo decision: keep existing logo. New fonts for brand materials only.
+\u2022 Hollis training plan approved \u2014 two-week test, decision point April 12
+\u2022 Coaching landscape deck built for Erik/Teresa (Calloway \u2192 Sable pipeline)
+\u2022 Voice calibration exercise completed \u2014 extensive voice rules established
+\u2022 Project management system live in Airtable (Projects + Inbox + Incubator)
+\u2022 SOPs formalized: quality gate, collaboration lanes, auto-archive
+\u2022 Sable brand identity recommendations approved in full
+\u2022 Akira delivered: AI copywriter training methods, mixing board viability, Celaya + humanism briefs for Sable`;
 
   const storedVersion = LS.get('recap_version', 0);
   if (storedVersion < RECAP_VERSION) {
@@ -841,20 +841,16 @@
   renderChecklist('today-list', 'today', 'today-input');
 
   // --- Loose Threads ---
-  const THREADS_VERSION = 2;
+  const THREADS_VERSION = 3;
   const defaultThreads = [
-    { text: 'Review Hollis homepage v1 — full second pass, hero section needs work', done: false },
-    { text: 'Review Sable brand art v4 (12 pieces) — in Scott Inbox', done: false },
-    { text: 'Font licensing decision — Akira pricing research ready in Team Inbox', done: false },
-    { text: 'Logo typography refinement with Sable — after font decision', done: false },
-    { text: 'Review Akira market research briefs (4) — coaching, enneagram, skills training, MI', done: false },
-    { text: 'Review Akira tech stack audit and Heptabase guide', done: false },
-    { text: "Review Calloway's Session 2 debrief + addendum — foundation doc", done: false },
-    { text: "Review Sable's brand identity recommendations — font/palette/system decisions", done: false },
-    { text: 'Review 36 curriculum deliverables and provide feedback', done: false },
-    { text: 'Change GitHub password (exposed in conversation)', done: false },
-    { text: 'Drop additional web copy files into Marketing/Reference', done: false },
-    { text: 'Delete Wim Inbox table from Veris Coaching Operations base (moved to Wim base)', done: false }
+    { text: 'Voice training session with Calloway (2 hours) \u2014 TOMORROW', done: false },
+    { text: 'Review coaching landscape deck for Erik/Teresa', done: false },
+    { text: 'Review remaining market briefs: enneagram, coaching skills, MI', done: false },
+    { text: 'Review tech stack audit', done: false },
+    { text: 'Review Heptabase guide', done: false },
+    { text: 'Review 36 curriculum deliverables', done: false },
+    { text: 'Change GitHub password \u2014 day 4, Scott. Come on.', done: false },
+    { text: 'Delete Wim Inbox table from Veris Coaching Operations base', done: false }
   ];
   const storedThreadsVersion = LS.get('threads_version', 0);
   if (storedThreadsVersion < THREADS_VERSION) {

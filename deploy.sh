@@ -29,7 +29,7 @@ if [ ! -d .git ]; then
 fi
 
 # Copy latest dashboard
-cp "/Users/scottmcbean/Desktop/PKA/Scott Inbox/dashboard.html" "$DIR/index.html"
+cp "/Users/scottmcbean/Desktop/PKA/Tools/dashboard.html" "$DIR/index.html"
 
 # Commit and push
 git add -A
