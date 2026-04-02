@@ -381,6 +381,94 @@
     color: var(--danger);
   }
 
+  /* --- Data utility footer --- */
+  .data-footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--border-light);
+    padding-top: 1rem;
+  }
+
+  .data-footer-toggle {
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0;
+  }
+
+  .data-footer-toggle:hover {
+    color: var(--text-light);
+  }
+
+  .data-footer-toggle .toggle {
+    font-size: 0.55rem;
+    transition: transform 0.2s;
+  }
+
+  .data-footer.open .data-footer-toggle .toggle {
+    transform: rotate(90deg);
+  }
+
+  .data-footer-body {
+    display: none;
+    padding: 0.75rem 0 0.25rem;
+  }
+
+  .data-footer.open .data-footer-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .data-footer .btn-util {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-family: var(--font);
+    font-size: 0.6rem;
+    color: var(--text-faint);
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .data-footer .btn-util:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .data-footer .data-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border-light);
+  }
+
+  .data-footer .data-status {
+    font-size: 0.6rem;
+    color: var(--text-faint);
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .data-footer .data-status.visible {
+    opacity: 1;
+  }
+
+  /* Hidden file input */
+  #import-file-input {
+    display: none;
+  }
+
   /* --- Print --- */
   @media print {
     body {
@@ -398,7 +486,7 @@
       display: block !important;
     }
 
-    .delete-btn, .add-item-row, .btn-small, .section-actions {
+    .delete-btn, .add-item-row, .btn-small, .section-actions, .data-footer {
       display: none !important;
     }
 
@@ -529,6 +617,22 @@
 </div>
 </div>
 
+<!-- DATA UTILITY FOOTER -->
+<div class="data-footer" id="data-footer">
+  <div class="data-footer-toggle" onclick="toggleDataFooter()">
+    <span class="toggle">&#9654;</span>
+    Data
+  </div>
+  <div class="data-footer-body">
+    <button class="btn-util" onclick="exportAllData()" title="Export all dashboard data as JSON">Save to File</button>
+    <button class="btn-util" onclick="triggerImport()" title="Import dashboard data from a JSON file">Load from File</button>
+    <div class="data-sep"></div>
+    <button class="btn-util" onclick="exportJournalMarkdown()" title="Export journal entries as markdown">Save Journal as Markdown</button>
+    <input type="file" id="import-file-input" accept=".json" onchange="importFromFile(event)">
+    <span class="data-status" id="data-status"></span>
+  </div>
+</div>
+
 <script>
 (function() {
   // --- Utilities ---
@@ -540,8 +644,36 @@
     },
     set(key, val) {
       try { localStorage.setItem('scott_dash_' + key, JSON.stringify(val)); } catch {}
+      markDirty();
     }
   };
+
+  // --- Dirty tracking for unsaved-changes prompt ---
+  let isDirty = false;
+  let lastExportTime = 0;
+
+  function markDirty() {
+    isDirty = true;
+  }
+
+  // Auto-save when switching tabs (once per dirty state)
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden && isDirty) {
+      const data = gatherAllData();
+      const json = JSON.stringify(data, null, 2);
+      const filename = 'dashboard_export_' + isoDate() + '.json';
+      downloadFile(filename, json, 'application/json');
+      isDirty = false;
+      lastExportTime = Date.now();
+    }
+  });
+
+  window.addEventListener('beforeunload', function(e) {
+    if (isDirty && (Date.now() - lastExportTime > 5000)) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   function formatDate(d) {
     const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -552,6 +684,19 @@
   function todayKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function isoDate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  // --- Data status flash ---
+  function flashStatus(msg) {
+    const el = $('data-status');
+    el.textContent = msg;
+    el.classList.add('visible');
+    setTimeout(() => { el.classList.remove('visible'); }, 2500);
   }
 
   // --- Header ---
@@ -583,6 +728,11 @@
       if (el) { el.classList.toggle('open', states[id]); }
     });
   }
+
+  // --- Data footer toggle ---
+  window.toggleDataFooter = function() {
+    $('data-footer').classList.toggle('open');
+  };
 
   // --- Recap ---
   const defaultRecap = `\u2022 Completed all 12 sessions of enneagram curriculum (36 deliverables)
@@ -757,6 +907,126 @@
 
   // --- Restore section states ---
   loadSectionStates();
+
+  // =============================================
+  // DATA EXPORT / IMPORT
+  // =============================================
+
+  function gatherAllData() {
+    return {
+      _format: 'scott_dashboard_export',
+      _version: 1,
+      _exported: new Date().toISOString(),
+      recap: LS.get('recap', ''),
+      weekly: LS.get('weekly', []),
+      today: LS.get('today', []),
+      tasks: LS.get('tasks', []),
+      threads: LS.get('threads', []),
+      journal_entries: LS.get('journal_entries', []),
+      section_states: LS.get('section_states', {})
+    };
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Export all data as JSON ---
+  window.exportAllData = function() {
+    const data = gatherAllData();
+    const json = JSON.stringify(data, null, 2);
+    const filename = 'dashboard_export_' + isoDate() + '.json';
+    downloadFile(filename, json, 'application/json');
+    isDirty = false;
+    lastExportTime = Date.now();
+    flashStatus('Exported ' + filename);
+  };
+
+  // --- Import from file ---
+  window.triggerImport = function() {
+    $('import-file-input').click();
+  };
+
+  window.importFromFile = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+
+        if (data._format !== 'scott_dashboard_export') {
+          alert('This does not appear to be a dashboard export file.');
+          return;
+        }
+
+        if (!confirm('This will replace all current dashboard data with the imported file. Continue?')) {
+          return;
+        }
+
+        // Restore each data key
+        if (data.recap !== undefined) LS.set('recap', data.recap);
+        if (data.weekly !== undefined) LS.set('weekly', data.weekly);
+        if (data.today !== undefined) LS.set('today', data.today);
+        if (data.tasks !== undefined) LS.set('tasks', data.tasks);
+        if (data.threads !== undefined) LS.set('threads', data.threads);
+        if (data.journal_entries !== undefined) LS.set('journal_entries', data.journal_entries);
+        if (data.section_states !== undefined) LS.set('section_states', data.section_states);
+
+        // Re-render everything
+        $('recap-text').value = LS.get('recap', '');
+        renderChecklist('weekly-list', 'weekly', 'weekly-input');
+        renderChecklist('today-list', 'today', 'today-input');
+        renderChecklist('tasks-list', 'tasks', 'tasks-input');
+        renderChecklist('threads-list', 'threads', 'threads-input');
+        renderJournal();
+        loadSectionStates();
+
+        isDirty = false;
+        flashStatus('Imported from ' + file.name);
+
+      } catch (err) {
+        alert('Could not read file. Make sure it is a valid dashboard export JSON.');
+      }
+    };
+    reader.readAsText(file);
+
+    // Reset input so the same file can be re-imported
+    event.target.value = '';
+  };
+
+  // --- Export journal as markdown ---
+  window.exportJournalMarkdown = function() {
+    const entries = LS.get('journal_entries', []);
+
+    if (entries.length === 0) {
+      alert('No journal entries to export.');
+      return;
+    }
+
+    let md = '# Scott\'s Journal\n\n';
+    md += '_Exported ' + formatDate(new Date()) + '_\n\n';
+    md += '---\n\n';
+
+    entries.forEach(entry => {
+      md += '## ' + entry.date + '\n\n';
+      md += entry.text + '\n\n';
+      md += '---\n\n';
+    });
+
+    const filename = 'journal_' + isoDate() + '.md';
+    downloadFile(filename, md.trim() + '\n', 'text/markdown');
+    flashStatus('Exported ' + filename);
+  };
 
 })();
 </script>

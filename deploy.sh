@@ -2,7 +2,7 @@
 # Deploy Scott's Dashboard to GitHub Pages
 # Run this script once to set up, then re-run anytime to update
 
-GH="/tmp/gh/gh_2.89.0_macOS_arm64/bin/gh"
+GH="$HOME/.local/bin/gh"
 REPO="scottmcbean/scott-dashboard"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
