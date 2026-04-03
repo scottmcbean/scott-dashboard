@@ -737,16 +737,39 @@
   // --- Recap ---
   // WIM_RECAP_VERSION: Change this number every time Wim updates the recap.
   // If the version doesn't match what's in localStorage, the new recap overwrites the old one.
-  const RECAP_VERSION = 3;
-  const defaultRecap = `\u2022 Brand typography finalized: Freight Display Pro + S\u00f6hne + IBM Plex Mono. All licensed and ready.
-\u2022 Logo decision: keep existing logo. New fonts for brand materials only.
-\u2022 Hollis training plan approved \u2014 two-week test, decision point April 12
-\u2022 Coaching landscape deck built for Erik/Teresa (Calloway \u2192 Sable pipeline)
-\u2022 Voice calibration exercise completed \u2014 extensive voice rules established
-\u2022 Project management system live in Airtable (Projects + Inbox + Incubator)
-\u2022 SOPs formalized: quality gate, collaboration lanes, auto-archive
-\u2022 Sable brand identity recommendations approved in full
-\u2022 Akira delivered: AI copywriter training methods, mixing board viability, Celaya + humanism briefs for Sable`;
+  const RECAP_VERSION = 4;
+  const defaultRecap = `April 2, 2026 — Landmark session.
+
+MIXING BOARD APP
+\u2022 Type 6 prototype: v1 \u2192 v2 \u2192 v3 in one session. Live at scottmcbean.github.io/mixing-board
+\u2022 Full team deployment: Akira (research) \u2192 Marlowe (coaching) + Sable (design) \u2192 Linden (build)
+\u2022 v3 has narrative engine, clinical guardrails, ambiguity intelligence, contextual dial language
+\u2022 v3 feedback: needs holistic read FIRST, more questions, less repetition \u2192 v4 tomorrow
+\u2022 Scott answered 5 clinical questions from Marlowe \u2014 all logged in Enneagram Intelligence DB
+
+ENNEAGRAM INTELLIGENCE DATABASE
+\u2022 Airtable database LIVE \u2014 13 records seeded from Scott's clinical insights
+\u2022 Weekly Type Spotlight framework: 3 prompts/week, 4-layer responses, 1 per team member
+\u2022 Internal language collection: background project, 20-30 validated statements per type
+\u2022 5-validation rule for forum scraping (filters mistyped individuals)
+
+PRODUCT ROADMAP
+\u2022 Three-tier vision: free assessment \u2192 email capture \u2192 Circle membership
+\u2022 Calloway's analysis delivered \u2014 in inbox. Key flag: this makes Veris a tech company.
+\u2022 "Passive coaching" renamed to "guided self-assessment practice"
+
+MARKET & STRATEGY
+\u2022 All 4 Akira market briefs reviewed and archived
+\u2022 MI training = the product for the coaching skills market
+\u2022 Coaching landscape deck v2 sent to Erik (strategy focus)
+\u2022 Consolidated market brief ready for future business strategist hire
+\u2022 Tech stack audit reviewed. Plot is central. SavvyCal for scheduling.
+
+KEY DECISIONS
+\u2022 "Less ____ more ____" \u2014 universal coaching question template for all 9 types
+\u2022 Subtypes: backstage only, user never sees the word
+\u2022 Strategic Thinking dial: contextual language (curiosity vs. reflection)
+\u2022 Clinical guardrails in app: depression/mania awareness, framed as care`;
 
   const storedVersion = LS.get('recap_version', 0);
   if (storedVersion < RECAP_VERSION) {
@@ -841,16 +864,18 @@
   renderChecklist('today-list', 'today', 'today-input');
 
   // --- Loose Threads ---
-  const THREADS_VERSION = 3;
+  const THREADS_VERSION = 4;
   const defaultThreads = [
-    { text: 'Voice training session with Calloway (2 hours) \u2014 TOMORROW', done: false },
-    { text: 'Review coaching landscape deck for Erik/Teresa', done: false },
-    { text: 'Review remaining market briefs: enneagram, coaching skills, MI', done: false },
-    { text: 'Review tech stack audit', done: false },
-    { text: 'Review Heptabase guide', done: false },
+    { text: 'Review Calloway product roadmap analysis (in inbox)', done: false },
+    { text: 'Review tech stack visual (in inbox)', done: false },
+    { text: 'Mixing board v4: holistic read first, more questions, less repetition', done: false },
+    { text: 'Hiring strategy discussion with Wim + Yasujiro', done: false },
+    { text: 'Hollis retraining \u2014 April 12 decision point approaching', done: false },
+    { text: 'Week 1 Type Spotlight: "less ____ more ____" blanks for all 9 types', done: false },
     { text: 'Review 36 curriculum deliverables', done: false },
-    { text: 'Change GitHub password \u2014 day 4, Scott. Come on.', done: false },
-    { text: 'Delete Wim Inbox table from Veris Coaching Operations base', done: false }
+    { text: 'Change GitHub password \u2014 day 4, Scott. Seriously.', done: false },
+    { text: 'Evaluate AI tools (Descript, Opus Clip, Riverside, Perplexity, Loom)', done: false },
+    { text: 'Heptabase implementation (loved the guide, return when ready)', done: false }
   ];
   const storedThreadsVersion = LS.get('threads_version', 0);
   if (storedThreadsVersion < THREADS_VERSION) {
