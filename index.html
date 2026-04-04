@@ -737,39 +737,40 @@
   // --- Recap ---
   // WIM_RECAP_VERSION: Change this number every time Wim updates the recap.
   // If the version doesn't match what's in localStorage, the new recap overwrites the old one.
-  const RECAP_VERSION = 4;
-  const defaultRecap = `April 2, 2026 — Landmark session.
+  const RECAP_VERSION = 5;
+  const defaultRecap = `April 3, 2026 — Voice training, Hollis breakthrough, clear thinking pivot.
 
-MIXING BOARD APP
-\u2022 Type 6 prototype: v1 \u2192 v2 \u2192 v3 in one session. Live at scottmcbean.github.io/mixing-board
-\u2022 Full team deployment: Akira (research) \u2192 Marlowe (coaching) + Sable (design) \u2192 Linden (build)
-\u2022 v3 has narrative engine, clinical guardrails, ambiguity intelligence, contextual dial language
-\u2022 v3 feedback: needs holistic read FIRST, more questions, less repetition \u2192 v4 tomorrow
-\u2022 Scott answered 5 clinical questions from Marlowe \u2014 all logged in Enneagram Intelligence DB
+VOICE TRAINING
+\u2022 Calloway + Scott: 2-hour, 4-block voice training session. 720-line Voice Training Doc v1 built.
+\u2022 Voice annotation, lean-forward A/B tests, anti-examples, instructional register captured.
+\u2022 13 observable voice behaviors, 10 annotated examples, banned patterns, rhythm rules, self-critique checklist.
+\u2022 v2 revised with dual voice model (Godin compression + Calloway clarity) and AI smell test.
 
-ENNEAGRAM INTELLIGENCE DATABASE
-\u2022 Airtable database LIVE \u2014 13 records seeded from Scott's clinical insights
-\u2022 Weekly Type Spotlight framework: 3 prompts/week, 4-layer responses, 1 per team member
-\u2022 Internal language collection: background project, 20-30 validated statements per type
-\u2022 5-validation rule for forum scraping (filters mistyped individuals)
+THE PIVOT
+\u2022 "Veris doesn't sound like good marketing. Veris sounds like clear thinking."
+\u2022 Godin/Sinek/Clear strip-mined by AI \u2192 training on them = sounding like every other AI coach.
+\u2022 Calloway's strategic writing reverse-engineered as primary training data for Hollis.
+\u2022 New references: Michael Lewis, McPhee, Didion, strategy memos.
 
-PRODUCT ROADMAP
-\u2022 Three-tier vision: free assessment \u2192 email capture \u2192 Circle membership
-\u2022 Calloway's analysis delivered \u2014 in inbox. Key flag: this makes Veris a tech company.
-\u2022 "Passive coaching" renamed to "guided self-assessment practice"
+HOLLIS TEST RUNS
+\u2022 Homepage hero: 8 variations, 6/8 usable. Scott says "huge improvement."
+\u2022 LinkedIn test: writing quality good. Major correction \u2014 don't make coach the hero. Client = expert.
+\u2022 Client paradox captured: clients know what they're doing AND are confused. Both true, different domains.
 
-MARKET & STRATEGY
-\u2022 All 4 Akira market briefs reviewed and archived
-\u2022 MI training = the product for the coaching skills market
-\u2022 Coaching landscape deck v2 sent to Erik (strategy focus)
-\u2022 Consolidated market brief ready for future business strategist hire
-\u2022 Tech stack audit reviewed. Plot is central. SavvyCal for scheduling.
+MIXING BOARD & HIRING
+\u2022 Linden dispatched on mixing board v4 (holistic read first, expanded questions, more varied content).
+\u2022 Yasujiro hiring strategy approved: Content Editor/QA Lead (immediate) + Product Ops Manager (after membership tier). Both deferred to quieter session.
+\u2022 Old Business Strategist hire superseded by the role split.
+
+INTERNAL LANGUAGE
+\u2022 95 patterns collected across all types (3 rounds). Halfway to target.
+\u2022 All types at 5+ patterns, Type 6 leading at 12.
 
 KEY DECISIONS
-\u2022 "Less ____ more ____" \u2014 universal coaching question template for all 9 types
-\u2022 Subtypes: backstage only, user never sees the word
-\u2022 Strategic Thinking dial: contextual language (curiosity vs. reflection)
-\u2022 Clinical guardrails in app: depression/mania awareness, framed as care`;
+\u2022 Hold lanes: Calloway = strategy, Hollis = writing. Complete training before reconsidering.
+\u2022 "Teach people to coach themselves" \u2014 self-coaching question series idea routed to Calloway.
+\u2022 Enneagram placement on homepage = strategic question for Calloway (don't lead with it).
+\u2022 SOPs updated: superseded version auto-archive, reference material routing, internal language auto-launch.`;
 
   const storedVersion = LS.get('recap_version', 0);
   if (storedVersion < RECAP_VERSION) {
@@ -864,18 +865,18 @@ KEY DECISIONS
   renderChecklist('today-list', 'today', 'today-input');
 
   // --- Loose Threads ---
-  const THREADS_VERSION = 4;
+  const THREADS_VERSION = 5;
   const defaultThreads = [
-    { text: 'Review Calloway product roadmap analysis (in inbox)', done: false },
-    { text: 'Review tech stack visual (in inbox)', done: false },
-    { text: 'Mixing board v4: holistic read first, more questions, less repetition', done: false },
-    { text: 'Hiring strategy discussion with Wim + Yasujiro', done: false },
-    { text: 'Hollis retraining \u2014 April 12 decision point approaching', done: false },
-    { text: 'Week 1 Type Spotlight: "less ____ more ____" blanks for all 9 types', done: false },
-    { text: 'Review 36 curriculum deliverables', done: false },
-    { text: 'Change GitHub password \u2014 day 4, Scott. Seriously.', done: false },
-    { text: 'Evaluate AI tools (Descript, Opus Clip, Riverside, Perplexity, Loom)', done: false },
-    { text: 'Heptabase implementation (loved the guide, return when ready)', done: false }
+    { text: 'Calloway strategic review \u2014 answer her questions (Client Paradox, vulnerability comfort, real stories)', done: false },
+    { text: 'Voice Training Doc v2 \u2014 in Scott\u2019s inbox for review', done: false },
+    { text: 'Mixing Board v4 \u2014 in Scott\u2019s inbox for review', done: false },
+    { text: 'Hollis training \u2014 April 12 decision, looking very promising', done: false },
+    { text: 'Hire Content Editor/QA Lead \u2014 approved, deferred to quieter session', done: false },
+    { text: 'Hire Product Ops Manager \u2014 approved, deferred to after membership tier', done: false },
+    { text: 'Enneagram placement on homepage \u2014 Calloway needs to solve', done: false },
+    { text: 'Self-coaching question series \u2014 Calloway developing strategy', done: false },
+    { text: 'Internal language collection \u2014 95 patterns, halfway to target', done: false },
+    { text: 'Akira AI team training research \u2014 ready for Scott\u2019s review', done: false }
   ];
   const storedThreadsVersion = LS.get('threads_version', 0);
   if (storedThreadsVersion < THREADS_VERSION) {
