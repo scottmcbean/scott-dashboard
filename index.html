@@ -861,22 +861,34 @@ KEY DECISIONS
   };
 
   // --- Today's Priorities ---
-  if (!LS.get('today', null)) LS.set('today', []);
+  const TODAY_VERSION = 2;
+  const defaultToday = [
+    { text: '\u26a0\ufe0f BEATRICE CHESTNUT PREP \u2014 finish Typeform survey', done: false },
+    { text: '\u26a0\ufe0f BEATRICE CHESTNUT PREP \u2014 create business cards', done: false },
+    { text: '\u26a0\ufe0f BEATRICE CHESTNUT PREP \u2014 create QR code for business cards', done: false },
+    { text: 'Clear Scott Inbox (review team deliverables)', done: false },
+    { text: '\u274c Do NOT start new project tasks until Beatrice items are done', done: false }
+  ];
+  const storedTodayVersion = LS.get('today_version', 0);
+  if (storedTodayVersion < TODAY_VERSION) {
+    LS.set('today', defaultToday);
+    LS.set('today_version', TODAY_VERSION);
+  }
   renderChecklist('today-list', 'today', 'today-input');
 
   // --- Loose Threads ---
-  const THREADS_VERSION = 5;
+  const THREADS_VERSION = 6;
   const defaultThreads = [
-    { text: 'Calloway strategic review \u2014 answer her questions (Client Paradox, vulnerability comfort, real stories)', done: false },
-    { text: 'Voice Training Doc v2 \u2014 in Scott\u2019s inbox for review', done: false },
-    { text: 'Mixing Board v4 \u2014 in Scott\u2019s inbox for review', done: false },
-    { text: 'Hollis training \u2014 April 12 decision, looking very promising', done: false },
-    { text: 'Hire Content Editor/QA Lead \u2014 approved, deferred to quieter session', done: false },
+    { text: 'Beatrice Chestnut prep \u2014 Typeform survey, business cards, QR code', done: false },
+    { text: 'Review Sutton profile \u2014 new hire: Qualitative Researcher & Psychometric Architect (AI Team/Sutton.md)', done: false },
+    { text: 'Review Sable companion marks \u2014 3 SVG concepts + typography system in Team Inbox', done: false },
+    { text: 'Review Calloway strategies (x3) \u2014 enneagram placement, self-coaching series, voice doc v3', done: false },
+    { text: 'Mixing Board v5 incoming \u2014 Sutton+Marlowe narrative framework \u2192 Linden rebuild', done: false },
+    { text: 'Hollis training \u2014 April 12 decision, test run #3 unblocked (v3 voice doc + Marlowe SOP + Thayer ready)', done: false },
     { text: 'Hire Product Ops Manager \u2014 approved, deferred to after membership tier', done: false },
-    { text: 'Enneagram placement on homepage \u2014 Calloway needs to solve', done: false },
-    { text: 'Self-coaching question series \u2014 Calloway developing strategy', done: false },
-    { text: 'Internal language collection \u2014 95 patterns, halfway to target', done: false },
-    { text: 'Akira AI team training research \u2014 ready for Scott\u2019s review', done: false }
+    { text: 'Internal language collection \u2014 315 patterns (8 rounds complete), Airtable ingestion backlog', done: false },
+    { text: 'Akira AI team training research \u2014 ready for Scott\u2019s review', done: false },
+    { text: 'Change GitHub password \u2014 day 6, Scott. Day. Six.', done: false }
   ];
   const storedThreadsVersion = LS.get('threads_version', 0);
   if (storedThreadsVersion < THREADS_VERSION) {
